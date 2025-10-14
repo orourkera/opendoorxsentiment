@@ -1,0 +1,53 @@
+[project]
+name = "opendoor-x-sentiment"
+version = "0.1.0"
+description = "Local-first toolkit for monitoring Opendoor sentiment on X"
+authors = [{ name = "Opendoor CX" }]
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "httpx",
+  "pydantic>=2.5",
+  "pydantic-settings",
+  "python-dotenv",
+  "aiosqlite",
+  "sqlalchemy>=2.0",
+  "polars",
+  "pandas",
+  "langdetect",
+  "sentence-transformers",
+  "transformers",
+  "torch",
+  "onnxruntime",
+  "numpy",
+  "scikit-learn",
+  "umap-learn",
+  "hdbscan",
+  "bertopic",
+  "apscheduler",
+  "click",
+  "tenacity",
+  "streamlit",
+  "plotly",
+  "matplotlib",
+  "prometheus-client",
+  "pyyaml",
+  "rich"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest",
+  "pytest-asyncio",
+  "httpx[cli]",
+  "pytest-cov",
+  "ruff"
+]
+
+[tool.uv]
+# Placeholder if using uv for dependency resolution
+
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"

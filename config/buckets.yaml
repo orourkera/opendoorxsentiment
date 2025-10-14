@@ -1,0 +1,91 @@
+# Business bucket taxonomy
+buckets:
+  buying:
+    keywords:
+      - buy
+      - purchase
+      - buyer
+      - mortgage
+      - financing
+      - closing costs
+    handles:
+      - Opendoor
+    examples:
+      - "Used Opendoor for my home purchase and the mortgage flow was smooth!"
+  selling:
+    keywords:
+      - sell
+      - listing
+      - seller
+      - cash offer
+      - home sale
+      - staging
+    handles:
+      - Opendoor
+    examples:
+      - "Thinking about selling with Opendoor for the cash offer."
+  competition:
+    keywords:
+      - zillow
+      - redfin
+      - offerpad
+      - ibuyer
+      - competitor
+      - realtor.com
+    handles:
+      - Zillow
+      - Redfin
+    examples:
+      - "Opendoor vs Zillow, who gives better offers?"
+  leadership:
+    keywords:
+      - ceo
+      - founder
+      - leadership
+      - management
+      - executive
+    handles:
+      - EricWu
+      - CarrieWheeler
+    examples:
+      - "Opendoor CEO just shared an update on housing market."
+  business_analysis:
+    keywords:
+      - earnings
+      - revenue
+      - valuation
+      - profit
+      - loss
+      - financials
+      - q3 results
+      - wall street
+    handles:
+      - OPEN
+    examples:
+      - "$OPEN might surprise folks this quarter."
+  growth_levers:
+    keywords:
+      - expansion
+      - partnership
+      - new market
+      - product launch
+      - mortgage
+      - insurance
+      - upgrades
+    handles:
+      - Opendoor
+    examples:
+      - "Opendoor launching in Phoenix is huge."
+  opportunities:
+    keywords:
+      - love
+      - appreciate
+      - great feature
+      - wishlist
+      - opportunity
+      - it'd be great if
+      - super easy
+    handles:
+      - Opendoor
+    examples:
+      - "Really love how Opendoor let us visit homes on our own schedule."

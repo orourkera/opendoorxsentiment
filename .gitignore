@@ -1,0 +1,29 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+
+# Data artifacts
+data/*.db
+data/hf_cache/
+data/numba_cache/
+
+# Model caches / runtime files
+*.log
+
+# Project tooling
+uv.lock
+poetry.lock
+
+# OS cruft
+.DS_Store
