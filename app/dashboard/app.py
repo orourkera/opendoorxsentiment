@@ -17,7 +17,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from app.db.session import SessionLocal
+from app.db.session import SessionLocal, init_db
 from app.models.db import Author, Tweet
 from app.enrich.feedback import detect_feedback
 from app.enrich.text import strip_handles
@@ -250,6 +250,9 @@ def feedback_overview(df: pd.DataFrame) -> None:
 def main() -> None:
     st.set_page_config(page_title='Opendoor Sentiment Monitor', layout='wide')
     st.title('Opendoor X Sentiment Monitor')
+
+    # Initialize database tables if they don't exist
+    init_db()
 
     with SessionLocal() as session:
         buckets = ['all', 'buying', 'selling', 'competition', 'leadership', 'business_analysis', 'growth_levers', 'opportunities']
