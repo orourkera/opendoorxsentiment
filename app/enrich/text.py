@@ -27,9 +27,11 @@ def extract_keywords(text: str, stopwords: Iterable[str] | None = None) -> list[
 
 
 def strip_handles(text: str) -> str:
-    """Remove @mentions while preserving other text."""
+    """Remove @mentions while preserving other text and collapsing whitespace."""
 
-    return HANDLE_PATTERN.sub('', text)
+    cleaned = HANDLE_PATTERN.sub(' ', text)
+    cleaned = re.sub(r'\s+', ' ', cleaned)
+    return cleaned.strip()
 
 
 __all__ = ['normalize_text', 'extract_keywords', 'strip_handles']
