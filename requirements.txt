@@ -12,7 +12,7 @@ pandas
 langdetect
 sentence-transformers==2.2.2
 transformers==4.30.2
-torch==2.8.0
+torch==2.5.1
 huggingface-hub==0.14.1
 onnxruntime
 numpy<2
