@@ -30,9 +30,9 @@ def load_tweets(_session: Session, hours: int, bucket: str | None) -> pd.DataFra
     if bucket and bucket != 'all':
         stmt = stmt.where(Tweet.bucket_primary == bucket)
     results = _session.execute(stmt).all()
-    data = []
+    records = []
     for tweet, author in results:
-        data.append(
+        records.append(
             {
                 'tweet_id': tweet.id,
                 'text': tweet.text,
@@ -48,11 +48,85 @@ def load_tweets(_session: Session, hours: int, bucket: str | None) -> pd.DataFra
                 'insight_topics': getattr(tweet, 'insight_topics', []) or [],
             }
         )
-    df = pd.DataFrame(data)
+    df = pd.DataFrame(records)
     if not df.empty:
         df['insight_topics'] = df['insight_topics'].apply(lambda v: v if isinstance(v, list) else [])
     return df
 
+
+def build_prioritized_initiatives(df: pd.DataFrame) -> pd.DataFrame:
+    if df.empty:
+        return pd.DataFrame()
+
+    topic_map = {
+        'fees_and_costs': {
+            'initiative': 'Make Opendoor savings obvious',
+            'description': 'Show clear fee and closing-cost comparisons vs. traditional agents in the buying flow.',
+            'metric': 'Buyer lead-to-offer conversion rate',
+            'complexity': 'Medium',
+        },
+        'mortgage_process': {
+            'initiative': 'Streamline assumable & partner mortgages',
+            'description': 'Eligibility screening, lender marketplace, and status tracking to reduce financing friction.',
+            'metric': 'Buyer close rate & days-to-close',
+            'complexity': 'High',
+        },
+        'product_ideas': {
+            'initiative': 'Bundled upgrades & customization',
+            'description': 'Offer curated add-ons (EV chargers, solar, builder tie-ins) with financing options.',
+            'metric': 'Attach rate / average order value',
+            'complexity': 'Medium',
+        },
+        'general_sentiment': {
+            'initiative': 'First-time buyer onboarding',
+            'description': 'Guided walkthroughs, videos, and support to build trust before purchase.',
+            'metric': 'First-time buyer conversion & engagement',
+            'complexity': 'Low',
+        },
+    }
+
+    weights = {key: 0 for key in topic_map}
+    for _, row in df.iterrows():
+        topics = row['insight_topics'] or []
+        if not topics:
+            topics = ['general_sentiment'] if row['is_complaint'] else ['product_ideas']
+        for topic in topics:
+            if topic in weights:
+                weights[topic] += 1
+
+    rows = []
+    for topic, meta in topic_map.items():
+        rows.append({
+            'rank_score': weights.get(topic, 0),
+            'topic': topic,
+            'initiative': meta['initiative'],
+            'description': meta['description'],
+            'key_metric': meta['metric'],
+            'complexity': meta['complexity'],
+        })
+
+    ranked = pd.DataFrame(rows)
+    ranked.sort_values('rank_score', ascending=False, inplace=True)
+    ranked.reset_index(drop=True, inplace=True)
+    ranked.index += 1
+    return ranked
+
+
+
+
+
+def sentiment_bucket(score: float | None) -> str:
+    if score is None:
+        return 'unknown'
+    if score <= -0.6:
+        return 'very negative'
+    if score <= -0.2:
+        return 'negative'
+    if score >= 0.6:
+        return 'very positive'
+    if score >= 0.2:
+        return 'positive'
+    return 'neutral'
 
 def sentiment_timeline(df: pd.DataFrame) -> None:
     if df.empty:
@@ -71,15 +145,9 @@ def sentiment_timeline(df: pd.DataFrame) -> None:
 
     grouped = df.resample('1H').apply(net_sentiment)
     grouped.name = 'net_sentiment'
-    fig = px.line(
-        grouped,
-        labels={'value': 'Net sentiment (positive share minus negative share)', 'created_at': 'Time'},
-    )
-    st.plotly_chart(fig, use_container_width=True)
-
     overall = net_sentiment(df)
     sentiment_label = sentiment_bucket(overall)
-    st.caption(f'Overall net sentiment for period: {sentiment_label} (score {overall:.2f})')
+    st.metric('Net Sentiment', sentiment_label, delta=f'{overall:.2f}')
 
 def feedback_overview(df: pd.DataFrame) -> None:
     st.subheader('Feedback Insights')
@@ -89,19 +157,6 @@ def feedback_overview(df: pd.DataFrame) -> None:
 
     complaints = df[df['is_complaint']].copy()
     suggestions = df[df['is_suggestion']].copy()
-
-    def sentiment_bucket(score: float | None) -> str:
-        if score is None:
-            return 'unknown'
-        if score <= -0.6:
-            return 'very negative'
-        if score <= -0.2:
-            return 'negative'
-        if score >= 0.6:
-            return 'very positive'
-        if score >= 0.2:
-            return 'positive'
-        return 'neutral'
 
     if not complaints.empty:
         complaints['sentiment_scale'] = complaints['sentiment_score'].apply(sentiment_bucket)
@@ -181,6 +236,11 @@ def main() -> None:
         tweets_df = load_tweets(session, hours, bucket if bucket != 'all' else None)
         st.subheader('Sentiment Timeline')
         sentiment_timeline(tweets_df)
+
+        priorities = build_prioritized_initiatives(tweets_df)
+        if not priorities.empty:
+            st.subheader('Prioritized Product Opportunities')
+            st.dataframe(priorities[['initiative', 'description', 'key_metric', 'complexity']])
 
         feedback_overview(tweets_df)
 
