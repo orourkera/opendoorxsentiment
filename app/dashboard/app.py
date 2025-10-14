@@ -135,6 +135,8 @@ def build_prioritized_initiatives(df: pd.DataFrame) -> pd.DataFrame:
 
 
 
+st.markdown('''<style>div[data-testid="stDataFrame"] table td {white-space: normal !important;}</style>''', unsafe_allow_html=True)
+
 
 def sentiment_bucket(score: float | None) -> str:
     if score is None:
