@@ -17,9 +17,9 @@ class Settings(BaseSettings):
     app_env: str = Field(default='local', description='Deployment environment identifier')
     data_dir: Path = Field(default=Path('data'), description='Root directory for persisted artifacts')
 
-    # X API credentials
-    x_api_key: str = Field(alias='X_API_KEY')
-    x_api_secret: str = Field(alias='X_API_SECRET')
+    # X API credentials (optional for dashboard-only mode)
+    x_api_key: Optional[str] = Field(default=None, alias='X_API_KEY')
+    x_api_secret: Optional[str] = Field(default=None, alias='X_API_SECRET')
     x_bearer_token: Optional[str] = Field(default=None, alias='X_BEARER_TOKEN')
 
     # Query keywords and handles config path
