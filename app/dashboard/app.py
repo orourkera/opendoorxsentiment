@@ -64,24 +64,44 @@ def build_prioritized_initiatives(df: pd.DataFrame) -> pd.DataFrame:
             'description': 'Show clear fee and closing-cost comparisons vs. traditional agents in the buying flow.',
             'metric': 'Buyer lead-to-offer conversion rate',
             'complexity': 'Medium',
+            'features': [
+                'Dynamic savings calculator module on property and offer pages',
+                'Personalized offer summary email that highlights savings vs. agent route',
+                'Cost transparency API feeding partner/marketing surfaces with the latest fee data',
+            ],
         },
         'mortgage_process': {
             'initiative': 'Streamline assumable & partner mortgages',
             'description': 'Eligibility screening, lender marketplace, and status tracking to reduce financing friction.',
             'metric': 'Buyer close rate & days-to-close',
             'complexity': 'High',
+            'features': [
+                'Mortgage eligibility wizard with instant assumability checks',
+                'Integrated lender marketplace with rate comparison and pre-approval tracking',
+                'Buyer + agent deal tracker that surfaces required documents and status changes',
+            ],
         },
         'product_ideas': {
             'initiative': 'Bundled upgrades & customization',
             'description': 'Offer curated add-ons (EV chargers, solar, builder tie-ins) with financing options.',
             'metric': 'Attach rate / average order value',
             'complexity': 'Medium',
+            'features': [
+                'Add-on marketplace in the offer flow with curated upgrade bundles',
+                'Configurator tool to visualize selected upgrades on the property',
+                'Vendor scheduling workflow that coordinates install dates post-close',
+            ],
         },
         'general_sentiment': {
             'initiative': 'First-time buyer onboarding',
             'description': 'Guided walkthroughs, videos, and support to build trust before purchase.',
             'metric': 'First-time buyer conversion & engagement',
             'complexity': 'Low',
+            'features': [
+                'Interactive onboarding hub with checklists, milestones, and educational videos',
+                'Contextual tooltip system inside the buying flow explaining each step',
+                'Live chat / callback scheduling for first-time buyers during key milestones',
+            ],
         },
     }
 
@@ -103,6 +123,7 @@ def build_prioritized_initiatives(df: pd.DataFrame) -> pd.DataFrame:
             'description': meta['description'],
             'key_metric': meta['metric'],
             'complexity': meta['complexity'],
+            'features': meta.get('features', []),
         })
 
     ranked = pd.DataFrame(rows)
@@ -240,7 +261,10 @@ def main() -> None:
         priorities = build_prioritized_initiatives(tweets_df)
         if not priorities.empty:
             st.subheader('Prioritized Product Opportunities')
-            st.dataframe(priorities[['initiative', 'description', 'key_metric', 'complexity']])
+            display_cols = ['initiative', 'description', 'key_metric', 'complexity', 'features']
+            table = priorities[display_cols].copy()
+            table['features'] = table['features'].apply(lambda feats: '\n'.join(f'- {f}' for f in feats))
+            st.dataframe(table)
 
         feedback_overview(tweets_df)
 
