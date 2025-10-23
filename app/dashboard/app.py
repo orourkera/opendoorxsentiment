@@ -249,7 +249,7 @@ def feedback_overview(df: pd.DataFrame) -> None:
 
 def main() -> None:
     st.set_page_config(page_title='Opendoor Sentiment Monitor', layout='wide')
-    st.title('Opendoor X Sentiment Monitor')
+    st.title('Opendoor Customer Live Stream')
 
     # Initialize database tables if they don't exist
     init_db()
