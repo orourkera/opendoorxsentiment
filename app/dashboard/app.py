@@ -220,7 +220,7 @@ def feedback_overview(df: pd.DataFrame) -> None:
     else:
         st.info('No topics detected yet.')
 
-    with st.expander('Complaint Samples', expanded=False):
+    with st.expander('Opendours', expanded=False):
         if complaints.empty:
             st.write('No complaints detected.')
         else:
